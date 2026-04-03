@@ -1,0 +1,24 @@
+.DS_Store
+Thumbs.db
+
+# Environment
+backend/.env
+frontend/.env.local
+
+# Python
+backend/__pycache__/
+backend/app/**/__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+backend/*.log
+frontend/*.log
+*.err.log
+
+# Local verification assets
+frontend/*.png
+frontend/*.txt
