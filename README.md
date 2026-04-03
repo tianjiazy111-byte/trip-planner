@@ -1,26 +1,56 @@
 # HelloAgents 智能旅行助手
 
-一个基于 `HelloAgents` 第十三章思路完成的全栈旅行规划项目。
+一个围绕《HelloAgents》第十三章“智能旅行助手”完整复刻并持续打磨的全栈项目。
 
-项目提供从城市偏好输入、智能体协作生成、真实地图路线、天气与预算展示，到行程编辑、图片导出、PDF 导出的完整体验，目标是做成接近商业化水准的智能旅行产品原型。
+它不是简单的 MVP，而是覆盖了从旅行需求输入、多 Agent 协作生成、真实地图路线规划，到天气动画、预算呈现、行程编辑、图片导出和 PDF 导出的完整产品链路。
 
-## 在线能力
+## 项目亮点
 
-- 多 Agent 协作生成旅行计划
-- FastAPI 后端编排行程、天气、景点、酒店、餐饮数据
-- Vue 3 + TypeScript 前端结果页
-- 高德地图真实路线规划与分段路书
+- 多 Agent 协作生成旅行方案
+- FastAPI + Vue 3 + TypeScript 全栈架构
+- 高德地图真实路线、分段路书、地图卡片联动
 - 天气动画、预算面板、每日时间线
-- 行程编辑、图片导出、PDF 导出
+- 行程编辑后即时刷新路线
 - 城市地标主视觉与景点/住宿图片补全
+- 图片导出、PDF 导出
+
+## 页面预览
+
+### 桌面端
+
+![桌面端预览](docs/assets/desktop-preview.png)
+
+### 移动端
+
+![移动端预览](docs/assets/mobile-preview.png)
 
 ## 技术栈
 
 - 前端：Vue 3、TypeScript、Vite、Ant Design Vue
 - 后端：FastAPI、Pydantic、Requests
 - 大模型：DeepSeek
-- 地图与位置服务：高德开放平台
-- 图片：Unsplash
+- 地图服务：高德开放平台
+- 图片服务：Unsplash
+
+## 架构概览
+
+```mermaid
+flowchart LR
+    A["用户输入旅行需求"] --> B["Vue 3 前端表单页"]
+    B --> C["FastAPI 接口层"]
+    C --> D["TripPlannerAgent 编排"]
+    D --> E["AttractionSearchAgent"]
+    D --> F["WeatherQueryAgent"]
+    D --> G["HotelAgent"]
+    D --> H["PlannerAgent"]
+    E --> I["高德 POI / 路线 / 地理服务"]
+    F --> I
+    G --> I
+    H --> J["DeepSeek 行程叙述生成"]
+    C --> K["Unsplash / 城市地标图库"]
+    C --> L["结构化 TripPlan 返回前端"]
+    L --> M["地图 / 预算 / 天气 / 路书 / 编辑 / 导出"]
+```
 
 ## 项目结构
 
@@ -35,6 +65,8 @@ helloagents-trip-planner/
 │  ├─ .env.example
 │  ├─ requirements.txt
 │  └─ run.py
+├─ docs/
+│  └─ assets/
 ├─ frontend/
 │  ├─ src/
 │  │  ├─ router/
@@ -48,12 +80,34 @@ helloagents-trip-planner/
 └─ README.md
 ```
 
-## 核心页面
+## 核心能力
 
-- 规划页：填写城市、日期、偏好、预算、出行方式
-- 执行态：展示多 Agent 协作中的动态工作状态
-- 结果页：展示概览、预算、天气、地图、路线分段、每日行程
-- 编辑态：支持删除景点、调整顺序、即时刷新路线与卡片联动
+### 1. 多 Agent 规划链路
+
+- `AttractionSearchAgent`：搜索景点与兴趣点
+- `WeatherQueryAgent`：查询天气与出行建议
+- `HotelAgent`：推荐酒店与住宿信息
+- `PlannerAgent`：综合整理，生成最终行程
+
+### 2. 地图与路线
+
+- 按天查看真实路线
+- 路线分段卡片可展开完整导航步骤
+- 地图与卡片联动高亮
+- 编辑景点顺序后实时重建路线
+
+### 3. 视觉与交互
+
+- 城市地标 Hero 主视觉
+- 天气动画与温差表达
+- 桌面端 / 移动端自适配
+- 结果页支持导出图片与 PDF
+
+### 4. 图片策略
+
+- 热门城市优先走固定地标图库
+- 其他城市再走搜索兜底
+- 景点和酒店图片加入关键词匹配与回退策略
 
 ## 快速开始
 
@@ -82,15 +136,15 @@ npm run dev
 
 ### 后端 `backend/.env`
 
-可参考 [backend/.env.example](/D:/AI-Code-Project/AI-agnt-learning/intellectual-assistant/helloagents-trip-planner/backend/.env.example)
+参考 [backend/.env.example](backend/.env.example)
 
-必填项：
+必填：
 
 - `DEEPSEEK_API_KEY`
 - `AMAP_API_KEY`
 - `UNSPLASH_ACCESS_KEY`
 
-可选项：
+可选：
 
 - `OPENAI_API_KEY`
 - `DEEPSEEK_BASE_URL`
@@ -98,55 +152,49 @@ npm run dev
 
 ### 前端 `frontend/.env.local`
 
-可参考 [frontend/.env.example](/D:/AI-Code-Project/AI-agnt-learning/intellectual-assistant/helloagents-trip-planner/frontend/.env.example)
+参考 [frontend/.env.example](frontend/.env.example)
 
-必填项：
+必填：
 
 - `VITE_API_BASE_URL`
 - `VITE_AMAP_WEB_KEY`
 - `VITE_AMAP_WEB_SECRET`
 
-## 主要能力说明
-
-### 1. 多 Agent 规划链路
-
-- `AttractionSearchAgent`：负责景点搜索
-- `WeatherQueryAgent`：负责天气查询
-- `HotelAgent`：负责住宿推荐
-- `PlannerAgent`：负责汇总与生成最终行程
-
-### 2. 地图与路线
-
-- 支持按天查看真实路线
-- 支持路线分段卡片展开
-- 支持卡片与地图联动高亮
-- 支持编辑行程后即时刷新路线
-
-### 3. 图片策略
-
-- 热门城市优先使用固定地标图库
-- 其他城市走搜索兜底
-- 景点和酒店图片带关键词匹配与回退逻辑
-
 ## 当前完成度
 
-已经完成：
+已完成：
 
 - 前后端完整联调
 - 真实天气 / 景点 / 酒店 / 餐饮数据接入
-- 结果页商业化视觉升级
-- 地图路线分段展示
+- 商业化方向的结果页视觉升级
+- 高德地图真实路线与路书分段
 - 行程编辑与导出能力
 - 热门城市地标白名单图库
 
-后续可继续增强：
+可继续增强：
 
 - 地图巡航动画
 - 打印专用排版
 - 更完整的城市地标图库
 - 自有 CDN / 商用素材替换
 
+## 仓库展示建议
+
+建议在 GitHub 仓库 `About` 中填写：
+
+- Description：`A multi-agent AI trip planner with real map routing, weather, budgeting, itinerary editing, and polished travel UI.`
+- Website：如果后面部署了演示地址可以补上
+- Topics：
+  - `ai`
+  - `agents`
+  - `trip-planner`
+  - `fastapi`
+  - `vue3`
+  - `typescript`
+  - `amap`
+  - `deepseek`
+
 ## 说明
 
 - 仓库默认不提交本地密钥、日志、构建产物和调试截图
-- 如果要正式商用，建议把当前示例图片进一步替换为你自己的可商用图库或 CDN 资源
+- 如果计划正式商用，建议把示例图片进一步替换为你自己的可商用图库或 CDN 资源
